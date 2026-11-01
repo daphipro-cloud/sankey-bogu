@@ -1,4 +1,31 @@
-# Migration Guide: v3 to v4 Config Format
+# Migration to Sankey-BoGu
+
+BoGu derives its graph configuration from
+[MindFreeze/ha-sankey-chart](https://github.com/MindFreeze/ha-sankey-chart).
+The original card can remain installed alongside BoGu.
+
+1. Install the BoGu JavaScript module as described in [README](README.md#bogu-installation).
+2. Duplicate your existing card before modifying it.
+3. Change `type: custom:sankey-chart` to `type: custom:sankey-bogu-chart`.
+4. Retain explicit `nodes`, `links`, and section/display settings. If your graph
+   uses the older nested format, follow the v3-to-v4 guide below.
+5. Replace power, water or gas sensors with original energy index sensors in
+   Wh, kWh or MWh with `state_class: total` or `total_increasing` and recorder
+   sum statistics. Do not substitute a live power reading.
+6. Remove autoconfiguration, entity attributes, carbon nodes and conversions,
+   pricing options, and upstream date/time selection settings. BoGu uses its
+   own `range_start`, `range_end` and range picker instead.
+7. Add a `custom:sankey-bogu-range-picker` card before the chart. If using a
+   nondefault `tariff_entity`, configure the same entity on both cards.
+8. Start with Tout, verify recorder coverage, then try HC/HP and inspect the
+   confirmed tariff intervals and any warnings.
+
+The renderer's visual configuration is inherited, but historical energy
+calculation is BoGu-specific. See [configuration and limitations](CONFIGURATION.md).
+Keep a copy of the original configuration; this is not a migration of your
+Home Assistant sensors or recorder database.
+
+## Upstream migration guide: v3 to v4 Config Format
 
 > **Note:** If you use the visual card editor, your config will be automatically converted to v4 format when you save. This guide is for users who edit their configuration in YAML mode only.
 

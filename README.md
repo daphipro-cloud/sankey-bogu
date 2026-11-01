@@ -4,16 +4,30 @@ Independent Home Assistant energy card with editable start/end dates and times,
 calendar shortcuts, and historical All / HC / HP filtering. Uses the original
 energy sensors: no tariff utility meters or HA automations are required.
 
-This is a local MIT-licensed fork of MindFreeze/ha-sankey-chart 6.4.4. Its renderer
+This is an MIT-licensed fork of
+[MindFreeze/ha-sankey-chart](https://github.com/MindFreeze/ha-sankey-chart),
+based on version 6.4.4. Thanks to MindFreeze and the upstream contributors for
+the original Sankey card, renderer, editor and configuration format. Its renderer
 is reused; the range selection and recorder calculation are implemented in
 [src/sankey-bogu-chart.ts](src/sankey-bogu-chart.ts) and
 [src/bogu-range.ts](src/bogu-range.ts). The upstream card can remain installed:
 BoGu registers `sankey-bogu-chart` and `sankey-bogu-chart-base`, not its names.
 The original MIT [LICENSE](LICENSE) must accompany redistribution.
 
+## Documentation
+
+- [BoGu configuration and troubleshooting](CONFIGURATION.md)
+- [Migration from Sankey Chart](MIGRATION.md)
+- [Original Sankey Chart documentation](https://github.com/MindFreeze/ha-sankey-chart#readme)
+- [BoGu repository](https://github.com/daphipro-cloud/sankey-bogu)
+
 ## BoGu installation
 
+Until a release asset is available, build the card from this repository:
+
 ```sh
+git clone https://github.com/daphipro-cloud/sankey-bogu.git
+cd sankey-bogu
 npm ci
 npm run test:bogu
 npm run typecheck
@@ -28,6 +42,16 @@ Add the range picker immediately before the chart in the dashboard:
 ```yaml
 type: custom:sankey-bogu-range-picker
 ```
+
+In Home Assistant, add the resource under **Settings → Dashboards → Resources**
+(enable advanced mode in your user profile if needed). Add its URL only once,
+as a **JavaScript module**. When replacing the bundle, change its `?v=` suffix
+and close/reopen the dashboard to reload it. Changing the dashboard page URL
+does not invalidate the JavaScript resource cache.
+
+The original card's HACS default listing installs Sankey Chart, not BoGu.
+For a future BoGu release with a `sankey-bogu-chart.js` asset, use this repository
+as a HACS custom dashboard repository; do not substitute the upstream bundle.
 
 The chart has a visual editor for its title, tariff filter, display options,
 nodes, links and sections. The range picker exposes dates, times and blue
@@ -133,7 +157,7 @@ features describe the original card, not this BoGu entry point.
 
 A Home Assistant lovelace card to display a sankey chart. For example for energy/power/water consumption.
 
-[![License][license-shield]](LICENSE.md)
+[![License][license-shield]](LICENSE)
 [![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg?style=for-the-badge)](https://github.com/hacs/integration)
 [![GitHub Activity][commits-shield]][commits]
 

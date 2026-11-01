@@ -9,7 +9,7 @@ import { version } from '../package.json';
 import { localize } from './localize/localize';
 import { autoRouteCrossGapLinks, convertNodesToSections, normalizeConfig, renderError } from './utils';
 import { SubscribeMixin } from './subscribe-mixin';
-import './chart';
+import { Chart } from './chart';
 import './print-config';
 import { HassEntities } from 'home-assistant-js-websocket';
 import {
@@ -52,6 +52,11 @@ console.info(
 });
 
 const ENERGY_DATA_TIMEOUT = 10000;
+
+// Keep the legacy entry point usable; BoGu's bundle does not import this file.
+if (!customElements.get('sankey-chart-base')) {
+  customElements.define('sankey-chart-base', class extends Chart {});
+}
 
 // Sentinel node IDs used by autoconfig. They're real keys in the rendered
 // graph (matched by id in links and tests), so the values must stay stable.

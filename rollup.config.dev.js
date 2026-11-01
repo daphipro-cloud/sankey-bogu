@@ -6,7 +6,7 @@ import { terser } from "rollup-plugin-terser";
 import json from '@rollup/plugin-json';
 
 export default {
-  input: ["src/ha-sankey-chart.ts"],
+  input: ["src/sankey-bogu-chart.ts"],
   output: {
     dir: "./dist",
     format: "es",
@@ -18,7 +18,7 @@ export default {
     babel({
       exclude: "node_modules/**",
     }),
-    terser(),
+    terser({ numWorkers: 1, output: { comments: /^!/ } }),
     serve({
       contentBase: "./dist",
       host: "0.0.0.0",

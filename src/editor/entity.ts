@@ -1,14 +1,14 @@
 import { HomeAssistant, stateIcon } from 'custom-card-helpers';
 import { LitElement, html, TemplateResult, css, CSSResultGroup } from 'lit';
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { customElement, property } from 'lit/decorators';
+import { property } from 'lit/decorators';
 import type { NodeConfigForEditor, NodeConfigOrStr } from '../types';
 import { localize } from '../localize/localize';
 import { repeat } from 'lit/directives/repeat';
 import { DEFAULT_ENTITY_CONF } from '../const';
 import { supportsEntityNameSelector } from '../entity-name';
 
-const computeSchema = (hass: HomeAssistant, nodeConf: NodeConfigForEditor, icon: string) => [
+const computeSchema = (hass: HomeAssistant, nodeConf: NodeConfigForEditor, icon: string, bogu: boolean) => [
   {
     name: 'type',
     selector: {
@@ -19,14 +19,16 @@ const computeSchema = (hass: HomeAssistant, nodeConf: NodeConfigForEditor, icon:
           { value: 'remaining_parent_state', label: localize('editor.entity_types.remaining_parent_state') },
           { value: 'remaining_child_state', label: localize('editor.entity_types.remaining_child_state') },
           { value: 'passthrough', label: localize('editor.entity_types.passthrough') },
-          { value: 'high_carbon_energy', label: localize('editor.entity_types.high_carbon_energy') },
-          { value: 'low_carbon_energy', label: localize('editor.entity_types.low_carbon_energy') },
+          ...(!bogu ? [
+            { value: 'high_carbon_energy', label: localize('editor.entity_types.high_carbon_energy') },
+            { value: 'low_carbon_energy', label: localize('editor.entity_types.low_carbon_energy') },
+          ] : []),
         ],
       },
     },
   },
   { name: 'id', selector: nodeConf.type === 'entity' ? { entity: {} } : { text: {} } },
-  ...(nodeConf.type === 'entity'
+  ...(!bogu && nodeConf.type === 'entity'
     ? [
         {
           type: 'grid',
@@ -54,9 +56,9 @@ const computeSchema = (hass: HomeAssistant, nodeConf: NodeConfigForEditor, icon:
   { name: 'tap_action', selector: { 'ui-action': {} } },
 ];
 
-@customElement('sankey-chart-entity-editor')
-class SankeyChartEntityEditor extends LitElement {
+export class SankeyChartEntityEditor extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
+  @property({ attribute: false }) public bogu = false;
   @property({ attribute: false }) public entity!: NodeConfigOrStr;
   @property({ attribute: false }) public onClose!: () => void;
   @property({ attribute: false }) public onChange!: (c: NodeConfigOrStr) => void;
@@ -107,7 +109,7 @@ class SankeyChartEntityEditor extends LitElement {
 
     const icon = data.icon || this._getEntityIcon(conf.id);
 
-    const schema = computeSchema(this.hass, data, icon);
+    const schema = computeSchema(this.hass, data, icon, this.bogu);
     return html`
       <div class="header">
         <ha-icon-button .label=${this.hass!.localize('ui.common.back')} @click=${this.onClose}>
@@ -171,5 +173,13 @@ class SankeyChartEntityEditor extends LitElement {
     `;
   }
 }
+
+if (!customElements.get('sankey-chart-entity-editor')) {
+  customElements.define('sankey-chart-entity-editor', SankeyChartEntityEditor);
+}
+
+export class SankeyBoGuChartEntityEditor extends SankeyChartEntityEditor {}
+
+customElements.define('sankey-bogu-chart-entity-editor', SankeyBoGuChartEntityEditor);
 
 export default SankeyChartEntityEditor;

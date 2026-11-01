@@ -1,4 +1,135 @@
-# Sankey Chart Card
+# Sankey-BoGu Chart
+
+Independent Home Assistant energy card with editable start/end dates and times,
+calendar shortcuts, and historical All / HC / HP filtering. Uses the original
+energy sensors: no tariff utility meters or HA automations are required.
+
+This is a local MIT-licensed fork of MindFreeze/ha-sankey-chart 6.4.4. Its renderer
+is reused; the range selection and recorder calculation are implemented in
+[src/sankey-bogu-chart.ts](src/sankey-bogu-chart.ts) and
+[src/bogu-range.ts](src/bogu-range.ts). The upstream card can remain installed:
+BoGu registers `sankey-bogu-chart` and `sankey-bogu-chart-base`, not its names.
+The original MIT [LICENSE](LICENSE) must accompany redistribution.
+
+## BoGu installation
+
+```sh
+npm ci
+npm run test:bogu
+npm run typecheck
+npm run rollup
+```
+
+Copy `dist/sankey-bogu-chart.js` and `LICENSE` to
+`/config/www/sankey-bogu/`. Add a **JavaScript module** dashboard resource:
+`/local/sankey-bogu/sankey-bogu-chart.js?v=winky-20261101-4`.
+Add the range picker immediately before the chart in the dashboard:
+
+```yaml
+type: custom:sankey-bogu-range-picker
+```
+
+The chart has a visual editor for its title, tariff filter, display options,
+nodes, links and sections. The range picker exposes dates, times and blue
+Tout / HC / HP tariff pills directly on the dashboard. Each valid date change,
+confirmed time selection, shortcut or tariff choice automatically recalculates
+the chart, without an Apply button. Time fields open a rounded, touch-scrollable
+hour and minute wheel; keyboard users can adjust each wheel with the arrow keys.
+On mobile, the picker uses two compact Du / Au rows with adjacent date and time
+fields, followed by a two-column shortcut grid. Date/time controls retain 44px
+touch targets and accessible labels.
+Clicking HC / HP reads the configured tariff sensor's recorded history (by
+default `sensor.winky_periode_tarifaire_2`) within the selected period. It fills
+the date/time fields from the first matching interval's start to the last
+matching interval's end, retains the period preset, and keeps the tariff filter
+to exclude intervening intervals of the other tariff. No fixed schedule or RTE
+Tempo calendar is assumed. Boundaries with seconds are rounded outward to the
+inputs' minute precision. Switching HC / HP searches the original period;
+Tout restores that period and its preset. Manual edits or a period shortcut
+start a new search window. Period shortcuts with HC / HP active read Winky
+again within the shortcut's period and adjust the inputs, preserving the filter.
+The expandable list below the buttons shows every matching interval. HC at both
+ends of a midnight-to-midnight day can leave both input times at 00:00: the list
+then distinguishes the morning and evening intervals actually counted.
+The picker can select confirmed intervals despite unknown tariff gaps elsewhere
+in the search window, with an explicit warning. Energy calculation remains
+strict: any unknown gap inside the retained period prevents the calculation.
+No confirmed interval or inaccessible history shows an error without replacing
+the current selection. Set `tariff_entity`
+on both picker and chart if using a different tariff sensor.
+The chart omits explanatory text; loading, errors and accuracy warnings remain
+visible. With a picker present, its current range and tariff take precedence,
+including when the chart reconnects. Optional `tariff_filter` on the picker
+initializes its selected tariff (default: `all`). For YAML
+configuration or automation, the chart can also be configured as follows:
+
+```yaml
+type: custom:sankey-bogu-chart
+title: Energy over a selected period
+height: 600
+tariff_filter: all
+tariff_entity: sensor.winky_periode_tarifaire_2
+nodes:
+  - id: sensor.house_energy
+    type: entity
+    section: 0
+  - id: sensor.appliance_energy
+    type: entity
+    section: 1
+links:
+  - source: sensor.house_energy
+    target: sensor.appliance_energy
+```
+
+Replace these example sensors. Existing flat `nodes` / `links` Sankey
+configurations can be copied. Derived nodes, room groupings, layout, colors and
+remaining-energy calculations are retained. BoGu requires explicit nodes/links;
+automatic energy-dashboard configuration, power, attribute, carbon and monetary
+conversions are deliberately rejected.
+
+Optional `range_start` / `range_end` ISO dates initialize the controls.
+Without them the initial range is yesterday. Inputs and shortcuts use the
+browser's local timezone. Prefer offset-qualified
+ISO timestamps in YAML, especially around daylight-saving transitions.
+The 22h-6h and 6h-cycle shortcuts are convenience selections, not tariff rules:
+HC/HP filtering always uses the recorded Winky signal.
+
+## Data accuracy and missing history
+
+- All energy calculations use recorder cumulative **sum** statistics converted
+  to kWh, not today's live sensor values or endpoint differences of resettable
+  daily sensors. Source resets at midnight are handled by HA's recorder.
+- Five-minute statistics are used where retained. Older dates use hourly
+  long-term statistics. Boundaries and tariff changes inside a bucket use
+  proportional interpolation. This is an estimate, not second-level metering.
+- The last incomplete/missing bucket can be omitted only within one resolution
+  step, with the **actual computed end** and a visible warning. Larger missing
+  coverage, internal gaps and invalid/decreasing sums stop the calculation.
+- HC and HP can comprise multiple disjoint intervals during the chosen period.
+  They partition All within floating-point tolerance when tariff history covers
+  the same period. Late Winky reporting and interpolation can allocate small
+  amounts from tariff-specific indexes to the neighboring tariff.
+- Unknown/missing tariff history produces an explicit error for HC/HP; All
+  remains independent of tariff history. Old periods may retain energy
+  statistics but not the Winky history. No fixed-time fallback is used.
+- Recalculation runs every five minutes while the card is connected, but does
+  not move the selected start/end. Use Today to choose a new end.
+- Partial/failed requests never fall back to current entity states. A changed
+  selection clears the old graph; obsolete requests cannot replace newer data.
+- SEM battery charge attribution and graphical unmeasured export attribution
+  remain limitations of the supplied source graph, not corrected measurements.
+
+Add an appliance by adding its **original cumulative energy sensor** to nodes
+and a link to its room in this card. There is no new HC/HP helper or automation
+to create. Ensure its recorder sum statistics exist and avoid double-counting
+an appliance already included in another displayed device.
+
+The inherited upstream documentation follows; its installation commands and
+features describe the original card, not this BoGu entry point.
+
+---
+
+# Upstream: Sankey Chart Card
 
 A Home Assistant lovelace card to display a sankey chart. For example for energy/power/water consumption.
 

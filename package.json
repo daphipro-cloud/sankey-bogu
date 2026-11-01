@@ -1,6 +1,6 @@
 {
-  "name": "ha-sankey-chart",
-  "version": "6.4.4",
+  "name": "sankey-bogu-chart",
+  "version": "0.1.0",
   "description": "Lovelace sankey diagram card",
   "keywords": [
     "home-assistant",
@@ -11,7 +11,7 @@
     "custom-cards"
   ],
   "module": "ha-sankey-chart.js",
-  "repository": "git@github.com:MindFreeze/ha-sankey-chart.git",
+  "repository": "git@github.com:daphipro-cloud/sankey-bogu.git",
   "author": "Ian Richardson <iantrich@gmail.com>",
   "license": "MIT",
   "dependencies": {
@@ -52,6 +52,8 @@
     "start": "rollup -c rollup.config.dev.js --watch",
     "build": "npm run lint && npm run rollup",
     "lint": "eslint src/*.ts",
+    "typecheck": "tsc --noEmit",
+    "test:bogu": "npm run rollup && jest --runInBand --runTestsByPath __tests__/bogu-range.test.ts __tests__/bogu-card.test.ts __tests__/bogu-bundle.test.ts",
     "rollup": "rollup -c",
     "test": "jest"
   }

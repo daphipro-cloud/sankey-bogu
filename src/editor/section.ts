@@ -1,14 +1,13 @@
 import { HomeAssistant } from 'custom-card-helpers';
 import { LitElement, html, TemplateResult, css, CSSResultGroup } from 'lit';
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { customElement, property } from 'lit/decorators';
+import { property } from 'lit/decorators';
 import type { Section } from '../types';
 import { localize } from '../localize/localize';
 import { repeat } from 'lit/directives/repeat';
 import { getEntityId } from '../utils';
 
 
-@customElement('sankey-chart-section-editor')
 class SankeyChartSectionEditor extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
   @property({ attribute: false }) public section!: Section;
@@ -163,6 +162,10 @@ class SankeyChartSectionEditor extends LitElement {
       }
     `;
   }
+}
+
+if (!customElements.get('sankey-chart-section-editor')) {
+  customElements.define('sankey-chart-section-editor', SankeyChartSectionEditor);
 }
 
 export default SankeyChartSectionEditor;

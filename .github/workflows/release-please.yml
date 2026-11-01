@@ -30,7 +30,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG_NAME: ${{ steps.release.outputs.tag_name }}
-        run: gh release upload "$TAG_NAME" ./dist/ha-sankey-chart.js
+        run: gh release upload "$TAG_NAME" ./dist/sankey-bogu-chart.js
 
   hacs-validate:
     needs: release-please

@@ -1,5 +1,5 @@
 {
-    "name": "Sankey Chart Card",
+    "name": "Sankey-BoGu Chart",
     "render_readme": true,
-    "filename": "ha-sankey-chart.js"
+    "filename": "sankey-bogu-chart.js"
 }

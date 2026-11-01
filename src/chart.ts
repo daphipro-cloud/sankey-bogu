@@ -34,7 +34,7 @@ import { renderSection } from './section';
 import { shouldBeVertical } from './layout';
 import { reconcileEntity } from './reconcile';
 
-@customElement('sankey-chart-base')
+@customElement('sankey-bogu-chart-base')
 export class Chart extends LitElement {
   // https://lit.dev/docs/components/properties/
   @property({ attribute: false }) public hass!: HomeAssistant;

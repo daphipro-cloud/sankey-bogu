@@ -23,7 +23,6 @@ jobs:
       # Build
       - name: Build the file
         run: |
-          cd /home/runner/work/ha-sankey-chart/ha-sankey-chart
           npm ci
           npm run rollup
 
@@ -33,8 +32,8 @@ jobs:
 
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: /home/runner/work/ha-sankey-chart/ha-sankey-chart/dist/ha-sankey-chart.js
-          asset_name: ha-sankey-chart.js
+          file: dist/sankey-bogu-chart.js
+          asset_name: sankey-bogu-chart.js
           tag: ${{ github.event.inputs.tag || github.ref }}
           overwrite: true
   validate:

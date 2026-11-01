@@ -3,7 +3,7 @@ import { LitElement, html, TemplateResult, css, CSSResultGroup, nothing } from '
 import { HomeAssistant, fireEvent, LovelaceCardEditor, LovelaceConfig } from 'custom-card-helpers';
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { customElement, property, state } from 'lit/decorators';
+import { property, state } from 'lit/decorators';
 import { repeat } from 'lit/directives/repeat';
 import { AutoconfigMode, SankeyChartConfig, Section, SectionConfig, Node, NodeConfigForEditor } from '../types';
 import { localize } from '../localize/localize';
@@ -14,10 +14,10 @@ import { NodeConfigOrStr } from '../types';
 import { UNIT_PREFIXES } from '../const';
 import { migrateV3Config } from '../migrate';
 
-@customElement('sankey-chart-editor')
 export class SankeyChartEditor extends LitElement implements LovelaceCardEditor {
   @property({ attribute: false }) public hass!: HomeAssistant;
   @property({ attribute: false }) public lovelace?: LovelaceConfig;
+  @property({ attribute: false }) public bogu = false;
   @state() private _config?: SankeyChartConfig;
   @state() private _helpers?: any;
   @state() private _entityConfig?: { sectionIndex: number; entityIndex: number; entity: NodeConfigOrStr };
@@ -241,6 +241,56 @@ export class SankeyChartEditor extends LitElement implements LovelaceCardEditor 
   }
 
   private _computeSchema() {
+    if (this.bogu) {
+      return [
+        { name: 'title', selector: { text: {} } },
+        {
+          name: 'tariff_filter',
+          selector: {
+            select: {
+              mode: 'dropdown',
+              options: [
+                { value: 'all', label: 'Tous les tarifs' },
+                { value: 'hc', label: 'Heures creuses' },
+                { value: 'hp', label: 'Heures pleines' },
+              ],
+            },
+          },
+        },
+        { name: 'tariff_entity', selector: { entity: { domain: 'sensor' } } },
+        {
+          type: 'grid',
+          name: '',
+          schema: [
+            { name: 'show_names', selector: { boolean: {} } },
+            { name: 'show_icons', selector: { boolean: {} } },
+            { name: 'show_states', selector: { boolean: {} } },
+            { name: 'show_units', selector: { boolean: {} } },
+            {
+              name: 'layout',
+              selector: {
+                select: {
+                  mode: 'dropdown',
+                  options: [
+                    { value: 'auto', label: localize('editor.layout.auto') },
+                    { value: 'horizontal', label: localize('editor.layout.horizontal') },
+                    { value: 'vertical', label: localize('editor.layout.vertical') },
+                  ],
+                },
+              },
+            },
+            { name: 'height', selector: { number: { mode: 'box', unit_of_measurement: 'px' } } },
+            { name: 'min_box_size', selector: { number: { mode: 'box', unit_of_measurement: 'px' } } },
+            { name: 'min_box_distance', selector: { number: { mode: 'box', unit_of_measurement: 'px' } } },
+            { name: 'box_thickness', selector: { number: { mode: 'box', min: 0, unit_of_measurement: 'px' } } },
+            { name: 'connection_margin', selector: { number: { mode: 'box', min: 0, unit_of_measurement: 'px' } } },
+            { name: 'min_state', selector: { number: { mode: 'box', min: 0, step: 'any' } } },
+            { name: 'round', selector: { number: { mode: 'box' } } },
+          ],
+        },
+      ];
+    }
+
     return [
       // {
       //   type: 'grid',
@@ -334,6 +384,13 @@ export class SankeyChartEditor extends LitElement implements LovelaceCardEditor 
   }
 
   private _computeLabel = (schema: { name: string }) => {
+    if (this.bogu) {
+      const labels: Record<string, string> = {
+        tariff_filter: 'Filtre tarifaire',
+        tariff_entity: 'Capteur d’historique tarifaire',
+      };
+      if (labels[schema.name]) return labels[schema.name];
+    }
     return localize('editor.fields.' + schema.name);
   };
 
@@ -344,26 +401,34 @@ export class SankeyChartEditor extends LitElement implements LovelaceCardEditor 
 
     const isMetric = this.hass.config.unit_system.length == 'km';
     const config = normalizeConfig(this._config || ({} as SankeyChartConfig), isMetric);
-    const { autoconfig } = config;
+    const autoconfig = this.bogu ? undefined : config.autoconfig;
     const sections = this._getSections();
 
     if (this._entityConfig) {
       return html`
-        <sankey-chart-entity-editor
-          .hass=${this.hass}
-          .entity=${this._entityConfig.entity}
-          .onChange=${this._handleEntityChange}
-          .onClose=${() => {
-            this._entityConfig = undefined;
-          }}
-        ></sankey-chart-entity-editor>
+        ${this.bogu ? html`
+          <sankey-bogu-chart-entity-editor
+            .hass=${this.hass}
+            .bogu=${true}
+            .entity=${this._entityConfig.entity}
+            .onChange=${this._handleEntityChange}
+            .onClose=${() => { this._entityConfig = undefined; }}
+          ></sankey-bogu-chart-entity-editor>
+        ` : html`
+          <sankey-chart-entity-editor
+            .hass=${this.hass}
+            .entity=${this._entityConfig.entity}
+            .onChange=${this._handleEntityChange}
+            .onClose=${() => { this._entityConfig = undefined; }}
+          ></sankey-chart-entity-editor>
+        `}
       `;
     }
 
     return html`
       <div class="card-config">
         <div class="options">
-          <div class="autoconfig">
+          ${this.bogu ? nothing : html`<div class="autoconfig">
             <ha-formfield .label=${localize('editor.fields.autoconfig')}>
               <ha-switch
                 .checked=${!!autoconfig}
@@ -414,7 +479,7 @@ export class SankeyChartEditor extends LitElement implements LovelaceCardEditor 
                   </ha-formfield>
                 `
               : nothing}
-          </div>
+          </div>`}
 
           <ha-form
             .hass=${this.hass}
@@ -494,6 +559,19 @@ export class SankeyChartEditor extends LitElement implements LovelaceCardEditor 
   }
 }
 
+
+if (!customElements.get('sankey-chart-editor')) {
+  customElements.define('sankey-chart-editor', SankeyChartEditor);
+}
+
+export class SankeyBoGuChartEditor extends SankeyChartEditor {
+  constructor() {
+    super();
+    this.bogu = true;
+  }
+}
+
+customElements.define('sankey-bogu-chart-editor', SankeyBoGuChartEditor);
 
 declare global {
   interface HTMLElementTagNameMap {

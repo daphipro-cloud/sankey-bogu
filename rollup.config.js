@@ -31,12 +31,12 @@ const plugins = [
   }),
   dev && serve(serveopts),
   !dev && minifyHTML(),
-  !dev && terser({ output: { comments: false } }),
+  !dev && terser({ numWorkers: 1, output: { comments: /^!/ } }),
 ];
 
 export default [
   {
-    input: 'src/ha-sankey-chart.ts',
+    input: 'src/sankey-bogu-chart.ts',
     output: {
       dir: 'dist',
       format: 'es',

@@ -118,6 +118,15 @@ describe('BoGu range calculations', () => {
     expect(new Date(preset.end).getDate()).toBe(26);
     expect(new Date(preset.start).getHours()).toBe(0);
   });
+  test('today ends ten minutes before now without crossing before midnight', () => {
+    const now = new Date(2026, 10, 3, 12, 34, 56);
+    const range = presetRange('today', now);
+    expect(new Date(range.start).getHours()).toBe(0);
+    expect(range.end).toBe(now.getTime() - 10 * minute);
+
+    const early = new Date(2026, 10, 3, 0, 5);
+    expect(presetRange('today', early).end).toBe(early.getTime());
+  });
 });
 
 describe('BoGu recorder requests', () => {

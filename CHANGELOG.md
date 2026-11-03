@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+* Register the card and range picker as `ha-sankey-chart-bogu` custom elements;
+  retain the previous `sankey-bogu-*` names as compatibility aliases.
+* Default the initial period to today, ending ten minutes before the current time.
+
 ## [6.4.4](https://github.com/MindFreeze/ha-sankey-chart/compare/v6.4.3...v6.4.4) (2026-10-21)
 
 

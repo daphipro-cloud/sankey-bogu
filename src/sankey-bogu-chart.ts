@@ -33,7 +33,7 @@ type TimeWheel = 'hour' | 'minute';
 
 const TIME_WHEEL_ROW_HEIGHT = 44;
 
-@customElement('sankey-bogu-chart')
+@customElement('ha-sankey-chart-bogu')
 export class SankeyBoGuChart extends LitElement {
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
     return new SankeyBoGuChartEditor();
@@ -69,7 +69,7 @@ export class SankeyBoGuChart extends LitElement {
   @state() private cardWidth = 768;
 
   public static getStubConfig(): BoGuConfig {
-    return { type: 'custom:sankey-bogu-chart', nodes: [], links: [], tariff_filter: 'all' };
+    return { type: 'custom:ha-sankey-chart-bogu', nodes: [], links: [], tariff_filter: 'all' };
   }
 
   public setConfig(input: BoGuConfig): void {
@@ -93,7 +93,7 @@ export class SankeyBoGuChart extends LitElement {
     });
     normalized.links.forEach(link => { if (link.value) ids.add(link.value); });
     this.entityIds = [...ids];
-    const initial = presetRange('yesterday');
+    const initial = presetRange('today');
     const [startDate, startTime] = localInput(input.range_start ? new Date(input.range_start) : new Date(initial.start)).split('T');
     const [endDate, endTime] = localInput(input.range_end ? new Date(input.range_end) : new Date(initial.end)).split('T');
     this.startDateInput = startDate;
@@ -189,10 +189,10 @@ export class SankeyBoGuChart extends LitElement {
           ${!this.result.intervals.length ? html`<p>Aucune plage ${this.filter.toUpperCase()} sur cette période : énergie nulle.</p>` : ''}
         ` : ''}
       </div>` : ''}
-      ${this.result ? html`<sankey-bogu-chart-base
+      ${this.result ? html`<ha-sankey-chart-bogu-base
         .hass=${this.hass} .states=${this.historicalStates} .config=${this.config}
         .forceUpdateTs=${this.requestId} .width=${this.cardWidth}
-      ></sankey-bogu-chart-base>` : ''}
+      ></ha-sankey-chart-bogu-base>` : ''}
     </ha-card>`;
   }
 
@@ -205,7 +205,7 @@ export class SankeyBoGuChart extends LitElement {
   `;
 }
 
-@customElement('sankey-bogu-range-picker')
+@customElement('ha-sankey-chart-bogu-range-picker')
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export class SankeyBoGuRangePicker extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
@@ -251,7 +251,7 @@ export class SankeyBoGuRangePicker extends LitElement {
   public setConfig(config: Pick<BoGuConfig, 'range_start' | 'range_end' | 'tariff_filter' | 'tariff_entity'> = {}): void {
     this.resetTariffSearch();
     this.tariffEntity = config.tariff_entity || 'sensor.winky_periode_tarifaire_2';
-    const initial = presetRange('yesterday');
+    const initial = presetRange('today');
     [this.startDateInput, this.startTimeInput] = localInput(
       config.range_start ? new Date(config.range_start) : new Date(initial.start),
     ).split('T');
@@ -259,8 +259,8 @@ export class SankeyBoGuRangePicker extends LitElement {
       config.range_end ? new Date(config.range_end) : new Date(initial.end),
     ).split('T');
     this.filter = config.tariff_filter || 'all';
-    this.selectedPreset = undefined;
-    if (this.isConnected) this.applyRange();
+    this.selectedPreset = !config.range_start && !config.range_end ? 'today' : undefined;
+    if (this.isConnected) this.applyRange(this.selectedPreset);
   }
 
   private changeInput(event: Event, which: 'startDate' | 'startTime' | 'endDate' | 'endTime'): void {
@@ -636,14 +636,19 @@ declare global {
 }
 window.customCards = window.customCards || [];
 window.customCards.push({
-  type: 'sankey-bogu-chart',
-  name: 'Sankey-BoGu Chart',
+  type: 'ha-sankey-chart-bogu',
+  name: 'ha-sankey-chart-bogu',
   description: 'Énergie sur une plage date/heure, avec filtre historique HC/HP.',
 });
 window.customCards.push({
-  type: 'sankey-bogu-range-picker',
-  name: 'Sankey-BoGu — choix de période',
-  description: 'Bandeau autonome de sélection date/heure pour Sankey-BoGu.',
+  type: 'ha-sankey-chart-bogu-range-picker',
+  name: 'ha-sankey-chart-bogu — choix de période',
+  description: 'Bandeau autonome de sélection date/heure pour ha-sankey-chart-bogu.',
 });
+
+class LegacySankeyBoGuChart extends SankeyBoGuChart {}
+class LegacySankeyBoGuRangePicker extends SankeyBoGuRangePicker {}
+if (!customElements.get('sankey-bogu-chart')) customElements.define('sankey-bogu-chart', LegacySankeyBoGuChart);
+if (!customElements.get('sankey-bogu-range-picker')) customElements.define('sankey-bogu-range-picker', LegacySankeyBoGuRangePicker);
 
 export default SankeyBoGuChart;

@@ -215,6 +215,9 @@ export function presetRange(preset: 'today' | 'yesterday' | 'night' | 'cycle', n
   if (preset === 'yesterday') {
     end.setHours(0, 0, 0, 0);
     start.setDate(start.getDate() - 1);
+  } else if (preset === 'today') {
+    const bufferedEnd = new Date(now.getTime() - 10 * 60 * 1000);
+    if (bufferedEnd > start) end.setTime(bufferedEnd.getTime());
   } else if (preset === 'night') {
     start.setHours(22);
     if (now.getHours() < 22) start.setDate(start.getDate() - 1);

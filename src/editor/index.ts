@@ -407,13 +407,13 @@ export class SankeyChartEditor extends LitElement implements LovelaceCardEditor 
     if (this._entityConfig) {
       return html`
         ${this.bogu ? html`
-          <sankey-bogu-chart-entity-editor
+          <ha-sankey-chart-bogu-entity-editor
             .hass=${this.hass}
             .bogu=${true}
             .entity=${this._entityConfig.entity}
             .onChange=${this._handleEntityChange}
             .onClose=${() => { this._entityConfig = undefined; }}
-          ></sankey-bogu-chart-entity-editor>
+          ></ha-sankey-chart-bogu-entity-editor>
         ` : html`
           <sankey-chart-entity-editor
             .hass=${this.hass}
@@ -571,7 +571,9 @@ export class SankeyBoGuChartEditor extends SankeyChartEditor {
   }
 }
 
-customElements.define('sankey-bogu-chart-editor', SankeyBoGuChartEditor);
+customElements.define('ha-sankey-chart-bogu-editor', SankeyBoGuChartEditor);
+class LegacySankeyBoGuChartEditor extends SankeyBoGuChartEditor {}
+if (!customElements.get('sankey-bogu-chart-editor')) customElements.define('sankey-bogu-chart-editor', LegacySankeyBoGuChartEditor);
 
 declare global {
   interface HTMLElementTagNameMap {

@@ -180,6 +180,8 @@ if (!customElements.get('sankey-chart-entity-editor')) {
 
 export class SankeyBoGuChartEntityEditor extends SankeyChartEntityEditor {}
 
-customElements.define('sankey-bogu-chart-entity-editor', SankeyBoGuChartEntityEditor);
+customElements.define('ha-sankey-chart-bogu-entity-editor', SankeyBoGuChartEntityEditor);
+class LegacySankeyBoGuChartEntityEditor extends SankeyBoGuChartEntityEditor {}
+if (!customElements.get('sankey-bogu-chart-entity-editor')) customElements.define('sankey-bogu-chart-entity-editor', LegacySankeyBoGuChartEntityEditor);
 
 export default SankeyChartEntityEditor;

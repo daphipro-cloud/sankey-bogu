@@ -35,6 +35,9 @@ describe('BoGu production bundle', () => {
     expect(upstream).toBeDefined();
     evaluateModule(readFileSync(resolve(__dirname, '../dist/sankey-bogu-chart.js'), 'utf8'));
     expect(customElements.get('sankey-chart')).toBe(upstream);
+    expect(customElements.get('ha-sankey-chart-bogu')).toBeDefined();
+    expect(customElements.get('ha-sankey-chart-bogu-editor')).toBeDefined();
+    expect(customElements.get('ha-sankey-chart-bogu-entity-editor')).toBeDefined();
     expect(customElements.get('sankey-bogu-chart')).toBeDefined();
     expect(customElements.get('sankey-bogu-chart-editor')).toBeDefined();
     expect(customElements.get('sankey-bogu-chart-entity-editor')).toBeDefined();
@@ -43,7 +46,7 @@ describe('BoGu production bundle', () => {
       setConfig(config: unknown): void;
       updateComplete: Promise<boolean>;
     }
-    const card = document.createElement('sankey-bogu-chart') as TestCard;
+    const card = document.createElement('ha-sankey-chart-bogu') as TestCard;
     const start = Date.parse('2026-10-31T00:00:00Z');
     const callWS = jest.fn().mockResolvedValue({
       'sensor.test': [
@@ -61,7 +64,7 @@ describe('BoGu production bundle', () => {
       },
     };
     card.setConfig({
-      type: 'custom:sankey-bogu-chart',
+      type: 'custom:ha-sankey-chart-bogu',
       range_start: new Date(start).toISOString(),
       range_end: new Date(start + 300000).toISOString(),
       nodes: [{ id: 'sensor.test', type: 'entity', section: 0 }],
@@ -71,7 +74,7 @@ describe('BoGu production bundle', () => {
     await card.updateComplete;
     await new Promise(resolve => setTimeout(resolve, 0));
     await card.updateComplete;
-    const renderer = card.shadowRoot?.querySelector('sankey-bogu-chart-base');
+    const renderer = card.shadowRoot?.querySelector('ha-sankey-chart-bogu-base');
     expect(renderer).not.toBeNull();
     expect(callWS).toHaveBeenCalledWith(expect.objectContaining({ statistic_ids: ['sensor.test'] }));
     expect((renderer as HTMLElement & { states: Record<string, { state: string }> }).states['sensor.test'].state).toBe('3');

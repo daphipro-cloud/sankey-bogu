@@ -17,7 +17,7 @@ const result = {
   warnings: ['Interpolation 5 minutes'],
 };
 const config = {
-  type: 'custom:sankey-bogu-chart',
+  type: 'custom:ha-sankey-chart-bogu',
   nodes: [{ id: 'sensor.source', type: 'entity' as const, section: 0 },
     { id: 'sensor.device', type: 'entity' as const, section: 1 }],
   links: [{ source: 'sensor.source', target: 'sensor.device' }],
@@ -57,21 +57,22 @@ describe('BoGu card', () => {
   test('passes only historical range values to an isolated renderer', async () => {
     document.body.appendChild(card);
     await settle();
-    const renderer = card.shadowRoot?.querySelector('sankey-bogu-chart-base') as Chart;
+    const renderer = card.shadowRoot?.querySelector('ha-sankey-chart-bogu-base') as Chart;
     expect(renderer).not.toBeNull();
     expect(renderer.states['sensor.source'].state).toBe('6');
     expect(renderer.states['sensor.device'].state).toBe('2');
     await renderer.updateComplete;
     expect(renderer.shadowRoot?.querySelector('svg')).not.toBeNull();
     expect(card.shadowRoot?.textContent).toContain('Interpolation');
-    expect(customElements.get('sankey-bogu-chart')).toBe(SankeyBoGuChart);
+    expect(customElements.get('ha-sankey-chart-bogu')).toBe(SankeyBoGuChart);
+    expect(customElements.get('sankey-bogu-chart')).toBeDefined();
   });
   test('never renders a success-shaped live fallback on recorder failure', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
     fetchMock.mockRejectedValue(new Error('Historique absent'));
     document.body.appendChild(card);
     await settle();
-    expect(card.shadowRoot?.querySelector('sankey-bogu-chart-base')).toBeNull();
+    expect(card.shadowRoot?.querySelector('ha-sankey-chart-bogu-base')).toBeNull();
     expect(card.shadowRoot?.querySelector('[role="alert"]')?.textContent).toContain('Historique absent');
     jest.restoreAllMocks();
   });
@@ -86,7 +87,7 @@ describe('BoGu card', () => {
       },
     }));
     await settle();
-    expect(card.shadowRoot?.querySelector('sankey-bogu-chart-base')).toBeNull();
+    expect(card.shadowRoot?.querySelector('ha-sankey-chart-bogu-base')).toBeNull();
   });
   test('separate range-picker card applies a multi-day date and time range to the chart', async () => {
     document.body.appendChild(card);
@@ -155,16 +156,23 @@ describe('BoGu card', () => {
     expect(picker.shadowRoot!.querySelectorAll('.tariffs button')).toHaveLength(3);
   });
   test('quick period selectors use a pill state and clear it for a custom range', async () => {
+    const now = new Date(2026, 10, 3, 12, 34, 56);
+    jest.useFakeTimers({ now, doNotFake: ['setTimeout', 'clearTimeout'] });
     picker = new SankeyBoGuRangePicker();
-    picker.setConfig({});
     document.body.appendChild(picker);
+    picker.setConfig({});
     await picker.updateComplete;
 
     const presets = [...picker.shadowRoot!.querySelectorAll<HTMLButtonElement>('.presets .preset')];
     expect(presets.map(button => button.textContent?.trim())).toEqual([
       '22 h–6 h', 'Cycle depuis 6 h', 'Aujourd’hui', 'Hier',
     ]);
-    expect(presets.every(button => button.getAttribute('aria-pressed') === 'false')).toBe(true);
+    expect(presets.map(button => button.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'true', 'false']);
+    const expected = presetRange('today', now);
+    expect(picker.shadowRoot!.querySelector<HTMLInputElement>('input[name="start-date"]')!.value)
+      .toBe(localInput(new Date(expected.start)).split('T')[0]);
+    expect(picker.shadowRoot!.querySelector<HTMLButtonElement>('button[aria-label^="Heure de fin"]')!.textContent)
+      .toContain(localInput(new Date(expected.end)).split('T')[1]);
 
     presets[2].click();
     await picker.updateComplete;
@@ -177,6 +185,21 @@ describe('BoGu card', () => {
     startDate.dispatchEvent(new Event('change'));
     await picker.updateComplete;
     expect(presets.every(button => button.getAttribute('aria-pressed') === 'false')).toBe(true);
+  });
+  test('chart defaults to today ending ten minutes before now', async () => {
+    const now = new Date(2026, 10, 3, 12, 34, 56);
+    jest.useFakeTimers({ now, doNotFake: ['setTimeout', 'clearTimeout'] });
+    card.setConfig(config);
+    document.body.appendChild(card);
+    await settle();
+
+    const expected = presetRange('today', now);
+    const [startDate, startTime] = localInput(new Date(expected.start)).split('T');
+    const [endDate, endTime] = localInput(new Date(expected.end)).split('T');
+    expect(fetchMock).toHaveBeenLastCalledWith(expect.anything(), {
+      start: new Date(`${startDate}T${startTime}`).getTime(),
+      end: new Date(`${endDate}T${endTime}`).getTime(),
+    }, expect.anything(), 'all', expect.anything());
   });
   test('Tout recalculates immediately and retains the selected preset without history', async () => {
     document.body.appendChild(card);
@@ -559,7 +582,7 @@ describe('BoGu card', () => {
     document.body.appendChild(card);
     await settle();
     expect(card.shadowRoot!.querySelector('h2, p, button, select, .controls')).toBeNull();
-    expect(card.shadowRoot!.querySelector('sankey-bogu-chart-base')).not.toBeNull();
+    expect(card.shadowRoot!.querySelector('ha-sankey-chart-bogu-base')).not.toBeNull();
     fetchMock.mockResolvedValue(result);
     window.dispatchEvent(new CustomEvent('sankey-bogu-range-change', { detail: result.range }));
     await settle();
@@ -574,7 +597,7 @@ describe('BoGu card', () => {
     await settle();
     resolveOld({ ...result, values: { 'sensor.source': 888, 'sensor.device': 888 } });
     await settle();
-    const renderer = card.shadowRoot?.querySelector('sankey-bogu-chart-base') as Chart;
+    const renderer = card.shadowRoot?.querySelector('ha-sankey-chart-bogu-base') as Chart;
     expect(renderer.states['sensor.source'].state).toBe('6');
   });
   test('does not register the upstream card name', () => {
@@ -582,9 +605,10 @@ describe('BoGu card', () => {
   });
   test('provides the Sankey editor in BoGu mode without registering the upstream card', async () => {
     const editor = await SankeyBoGuChart.getConfigElement();
-    expect(editor.tagName.toLowerCase()).toBe('sankey-bogu-chart-editor');
+    expect(editor.tagName.toLowerCase()).toBe('ha-sankey-chart-bogu-editor');
     expect(editor).toHaveProperty('bogu', true);
     expect(customElements.get('sankey-chart-editor')).toBeDefined();
+    expect(customElements.get('ha-sankey-chart-bogu-editor')).toBeDefined();
     expect(customElements.get('sankey-bogu-chart-editor')).toBeDefined();
     expect(customElements.get('sankey-chart')).toBeUndefined();
   });

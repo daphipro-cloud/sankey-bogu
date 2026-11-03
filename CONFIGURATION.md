@@ -1,4 +1,4 @@
-# Sankey-BoGu configuration
+# ha-sankey-chart-bogu configuration
 
 Sankey-BoGu uses the renderer and graph format from
 [MindFreeze/ha-sankey-chart](https://github.com/MindFreeze/ha-sankey-chart),
@@ -12,10 +12,10 @@ Place both cards in a vertical stack and replace the example entity IDs:
 ```yaml
 type: vertical-stack
 cards:
-  - type: custom:sankey-bogu-range-picker
+  - type: custom:ha-sankey-chart-bogu-range-picker
     tariff_filter: all
     tariff_entity: sensor.winky_periode_tarifaire_2
-  - type: custom:sankey-bogu-chart
+  - type: custom:ha-sankey-chart-bogu
     title: Energy flows
     height: 400
     round: 2
@@ -42,14 +42,16 @@ if Home Assistant's recorder maintains valid sum statistics across those resets.
 
 | Option | Cards | Default | Meaning |
 | --- | --- | --- | --- |
-| `range_start` | Picker, chart | Yesterday at local midnight | Initial ISO date/time. Prefer an explicit timezone offset. |
-| `range_end` | Picker, chart | Today at local midnight | Initial end, strictly after the start. Future ends are rejected by calculation. |
+| `range_start` | Picker, chart | Today at local midnight | Initial ISO date/time. Prefer an explicit timezone offset. |
+| `range_end` | Picker, chart | 10 minutes before now | Initial end, strictly after the start. Future ends are rejected by calculation. |
 | `tariff_filter` | Picker, chart | `all` | `all`, `hc`, or `hp`. Initial configuration sets the filter; clicking HC/HP also adjusts the fields from history. |
 | `tariff_entity` | Picker, chart | `sensor.winky_periode_tarifaire_2` | Historical tariff source. Configure the same entity on both cards. |
 
 With a picker present, its range and tariff override the chart's configuration,
 including when the chart reconnects. Synchronization uses page-wide events:
 multiple pickers are not independent and can update all BoGu charts on the page.
+The legacy `custom:sankey-bogu-chart` and
+`custom:sankey-bogu-range-picker` tags remain available as aliases.
 
 The visual editor configures the chart's graph and display. The picker is
 configured in YAML; its date/time and tariff controls are available on the dashboard.
@@ -81,7 +83,7 @@ Missing source entities fail validation even if upstream
 
 | Button | Search period before tariff adjustment |
 | --- | --- |
-| Aujourd'hui | Local midnight through the moment of the click |
+| Aujourd'hui | Local midnight through 10 minutes before the click |
 | Hier | Yesterday's local midnight through today's local midnight |
 | 22 h-6 h | Last complete night during daytime; current night through now before 06:00 or after 22:00 |
 | Cycle depuis 6 h | Most recent local 06:00 through now |

@@ -1,4 +1,4 @@
-# Sankey-BoGu Chart
+# ha-sankey-chart-bogu
 
 Independent Home Assistant energy card with editable start/end dates and times,
 calendar shortcuts, and historical All / HC / HP filtering. Uses the original
@@ -11,7 +11,9 @@ the original Sankey card, renderer, editor and configuration format. Its rendere
 is reused; the range selection and recorder calculation are implemented in
 [src/sankey-bogu-chart.ts](src/sankey-bogu-chart.ts) and
 [src/bogu-range.ts](src/bogu-range.ts). The upstream card can remain installed:
-BoGu registers `sankey-bogu-chart` and `sankey-bogu-chart-base`, not its names.
+BoGu registers `ha-sankey-chart-bogu` and `ha-sankey-chart-bogu-base`, not the
+upstream names. The old `sankey-bogu-*` element names remain registered as
+compatibility aliases.
 The original MIT [LICENSE](LICENSE) must accompany redistribution.
 
 ## Documentation
@@ -19,7 +21,7 @@ The original MIT [LICENSE](LICENSE) must accompany redistribution.
 - [BoGu configuration and troubleshooting](CONFIGURATION.md)
 - [Migration from Sankey Chart](MIGRATION.md)
 - [Original Sankey Chart documentation](https://github.com/MindFreeze/ha-sankey-chart#readme)
-- [BoGu repository](https://github.com/daphipro-cloud/sankey-bogu)
+- [ha-sankey-chart-bogu repository](https://github.com/daphipro-cloud/sankey-bogu)
 
 ## BoGu installation
 
@@ -36,11 +38,11 @@ npm run rollup
 
 Copy `dist/sankey-bogu-chart.js` and `LICENSE` to
 `/config/www/sankey-bogu/`. Add a **JavaScript module** dashboard resource:
-`/local/sankey-bogu/sankey-bogu-chart.js?v=winky-20261101-4`.
+`/local/sankey-bogu/sankey-bogu-chart.js?v=winky-20261103-6`.
 Add the range picker immediately before the chart in the dashboard:
 
 ```yaml
-type: custom:sankey-bogu-range-picker
+type: custom:ha-sankey-chart-bogu-range-picker
 ```
 
 In Home Assistant, add the resource under **Settings → Dashboards → Resources**
@@ -49,9 +51,9 @@ as a **JavaScript module**. When replacing the bundle, change its `?v=` suffix
 and close/reopen the dashboard to reload it. Changing the dashboard page URL
 does not invalidate the JavaScript resource cache.
 
-The original card's HACS default listing installs Sankey Chart, not BoGu.
-For a future BoGu release with a `sankey-bogu-chart.js` asset, use this repository
-as a HACS custom dashboard repository; do not substitute the upstream bundle.
+The upstream HACS listing installs Sankey Chart, not BoGu. To install this card
+through HACS, add this repository as a custom dashboard repository and use its
+`sankey-bogu-chart.js` asset; do not substitute the upstream bundle.
 
 The chart has a visual editor for its title, tariff filter, display options,
 nodes, links and sections. The range picker exposes dates, times and blue
@@ -88,7 +90,7 @@ initializes its selected tariff (default: `all`). For YAML
 configuration or automation, the chart can also be configured as follows:
 
 ```yaml
-type: custom:sankey-bogu-chart
+type: custom:ha-sankey-chart-bogu
 title: Energy over a selected period
 height: 600
 tariff_filter: all
@@ -112,8 +114,8 @@ automatic energy-dashboard configuration, power, attribute, carbon and monetary
 conversions are deliberately rejected.
 
 Optional `range_start` / `range_end` ISO dates initialize the controls.
-Without them the initial range is yesterday. Inputs and shortcuts use the
-browser's local timezone. Prefer offset-qualified
+Without them the initial range is today from local midnight to 10 minutes
+before now. Inputs and shortcuts use the browser's local timezone. Prefer offset-qualified
 ISO timestamps in YAML, especially around daylight-saving transitions.
 The 22h-6h and 6h-cycle shortcuts are convenience selections, not tariff rules:
 HC/HP filtering always uses the recorded Winky signal.

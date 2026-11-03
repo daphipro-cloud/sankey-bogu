@@ -1,4 +1,4 @@
-# Migration to Sankey-BoGu
+# Migration to ha-sankey-chart-bogu
 
 BoGu derives its graph configuration from
 [MindFreeze/ha-sankey-chart](https://github.com/MindFreeze/ha-sankey-chart).
@@ -6,7 +6,7 @@ The original card can remain installed alongside BoGu.
 
 1. Install the BoGu JavaScript module as described in [README](README.md#bogu-installation).
 2. Duplicate your existing card before modifying it.
-3. Change `type: custom:sankey-chart` to `type: custom:sankey-bogu-chart`.
+3. Change `type: custom:sankey-chart` to `type: custom:ha-sankey-chart-bogu`.
 4. Retain explicit `nodes`, `links`, and section/display settings. If your graph
    uses the older nested format, follow the v3-to-v4 guide below.
 5. Replace power, water or gas sensors with original energy index sensors in
@@ -15,7 +15,7 @@ The original card can remain installed alongside BoGu.
 6. Remove autoconfiguration, entity attributes, carbon nodes and conversions,
    pricing options, and upstream date/time selection settings. BoGu uses its
    own `range_start`, `range_end` and range picker instead.
-7. Add a `custom:sankey-bogu-range-picker` card before the chart. If using a
+7. Add a `custom:ha-sankey-chart-bogu-range-picker` card before the chart. If using a
    nondefault `tariff_entity`, configure the same entity on both cards.
 8. Start with Tout, verify recorder coverage, then try HC/HP and inspect the
    confirmed tariff intervals and any warnings.
@@ -24,6 +24,9 @@ The renderer's visual configuration is inherited, but historical energy
 calculation is BoGu-specific. See [configuration and limitations](CONFIGURATION.md).
 Keep a copy of the original configuration; this is not a migration of your
 Home Assistant sensors or recorder database.
+
+The legacy `custom:sankey-bogu-chart` and
+`custom:sankey-bogu-range-picker` names remain supported for existing dashboards.
 
 ## Upstream migration guide: v3 to v4 Config Format
 
